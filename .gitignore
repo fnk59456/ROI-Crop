@@ -1,0 +1,17 @@
+example.py
+input/
+output/
+main.spec
+build/
+env/
+build/
+dist/
+*.spec
+*.pyc
+*.pyo
+*.pyd
+*.pyw
+*.pyz
+*.pywz
+*.pyzw
+_pycache_/

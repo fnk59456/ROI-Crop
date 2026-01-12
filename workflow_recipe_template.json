@@ -1,0 +1,142 @@
+{
+  "workflow_name": "LED檢測標準流程_v1.0",
+  "description": "標準LED檢測分析流程，包含ROI檢測、AI分析、尺寸測量和數據匹配",
+  "created_at": "2025-11-25T11:30:00",
+  "version": "1.0.0",
+  
+  "projects": {
+    "overlay": {
+      "enabled": true,
+      "version": "1.0",
+      "description": "ROI檢測與影像分割",
+      "parameters": {
+        "input_folder": "",
+        "output_folder": "",
+        "tile_offset_x": 0,
+        "tile_offset_y": 0,
+        "image_offset_x": 15000,
+        "image_offset_y": 0,
+        "rows": 1,
+        "cols": 1,
+        "it_min_threshold": 100000,
+        "it_max_threshold": 100000000,
+        "width_min": 600,
+        "width_max": 800,
+        "height_min": 600,
+        "height_max": 800,
+        "binary_threshold": 80,
+        "overlap": 0,
+        "binary_inv": true,
+        "save_crops": true,
+        "crop_expand_offset": 30,
+        "enable_grid_dedup": true,
+        "grid_size": 15,
+        "quality_metric": "Intensity x Area",
+        "position_tolerance": 15,
+        "size_tolerance": 5,
+        "area_similarity_threshold": 0.3,
+        "enable_position_check": true,
+        "enable_area_similarity_check": false,
+        "enable_size_check": false
+      },
+      "outputs": {
+        "roi_data": "roi_data.csv",
+        "roi_images": "ROI/"
+      }
+    },
+    
+    "yolo_gui": {
+      "enabled": true,
+      "version": "1.0",
+      "description": "YOLO AI缺陷檢測",
+      "parameters": {
+        "model_path": "models/best.pt",
+        "confidence_threshold": 0.5,
+        "iou_threshold": 0.45,
+        "input_folder": "",
+        "output_folder": ""
+      },
+      "inputs": {
+        "roi_images": "從overlay輸出"
+      },
+      "outputs": {
+        "ai_data": "ai_data.csv"
+      }
+    },
+    
+    "lap_new_plus": {
+      "enabled": true,
+      "version": "1.0",
+      "description": "尺寸測量分析",
+      "parameters": {
+        "measurement_mode": "auto",
+        "calibration_factor": 1.0,
+        "input_folder": "",
+        "output_folder": ""
+      },
+      "outputs": {
+        "size_data": "size_data.csv"
+      }
+    },
+    
+    "data_matching": {
+      "enabled": true,
+      "version": "1.0",
+      "description": "數據合併與點對點匹配",
+      "parameters": {
+        "matching_tolerance": 10,
+        "roi_data_path": "",
+        "ai_data_path": "",
+        "size_data_path": "",
+        "output_folder": ""
+      },
+      "outputs": {
+        "final_result": "matched_data.csv"
+      }
+    }
+  },
+  
+  "workflow_settings": {
+    "auto_run": false,
+    "stop_on_error": true,
+    "save_intermediate": true,
+    "output_base_path": "C:/Analysis/Output",
+    "log_level": "INFO"
+  },
+  
+  "data_flow": {
+    "description": "數據流向定義",
+    "stages": [
+      {
+        "stage": 1,
+        "project": "overlay",
+        "input": "原始掃描影像",
+        "output": ["roi_data.csv", "ROI影像"]
+      },
+      {
+        "stage": 2,
+        "project": "yolo_gui",
+        "input": "ROI影像",
+        "output": ["ai_data.csv"]
+      },
+      {
+        "stage": 3,
+        "project": "lap_new_plus",
+        "input": "原始數據",
+        "output": ["size_data.csv"]
+      },
+      {
+        "stage": 4,
+        "project": "data_matching",
+        "input": ["roi_data.csv", "ai_data.csv", "size_data.csv"],
+        "output": ["matched_data.csv"]
+      }
+    ]
+  },
+  
+  "metadata": {
+    "author": "Frank",
+    "tags": ["LED", "檢測", "標準流程"],
+    "notes": "此配方適用於標準LED檢測流程，可根據實際需求調整參數"
+  }
+}
